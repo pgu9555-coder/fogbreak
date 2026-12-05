@@ -1,0 +1,4 @@
+# Core pipeline runs on Python 3.9+ stdlib for preview mode.
+# Install these when streaming real GRID .jsonl.zst archives from $STL_DATA_DIR:
+zstandard>=0.22.0
+pytest>=8.0.0

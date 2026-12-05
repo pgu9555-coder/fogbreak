@@ -1,0 +1,24 @@
+# STRICT COMPLIANCE: Never commit raw GRID telemetry files
+*.zst
+*.jsonl
+*.jsonl.zst
+data_raw/
+grid_data/
+stl-hackathon-2026-grid-starter/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+*.duckdb
+
+# Node / Web
+node_modules/
+dist/
+.vercel/
+
+# OS
+.DS_Store
+*.log

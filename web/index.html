@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOGBREAK // C9 EDITION — VALORANT Operator Intelligence & Counter-Playbooks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-mode="opponent">
+  <div class="app-shell">
+    <!-- ==================== TOP BROADCAST COMMAND HEADER ==================== -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <span class="brand-mark">FOGBREAK</span>
+          <span class="brand-sub">// C9 EDITION</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Opponent vs C9 Self-Scout Toggle -->
+        <div class="team-controls">
+          <div class="mode-switch" role="group" aria-label="Scout Mode">
+            <button id="mode-opp-btn" class="mode-btn active" data-scout-mode="opponent">
+              <span class="dot dot-red"></span>OPPONENT
+            </button>
+            <button id="mode-self-btn" class="mode-btn" data-scout-mode="self">
+              <span class="dot dot-blue"></span>C9 SELF-SCOUT
+            </button>
+          </div>
+          <select id="team-select" class="tactical-select" aria-label="Select Opponent Team">
+            <option value="sen">Sentinels (SEN)</option>
+            <option value="g2">G2 Esports (G2)</option>
+          </select>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- 4 Official Maps Switcher -->
+        <nav class="map-tabs" id="map-tabs" aria-label="Maps">
+          <button class="map-tab active" data-map="ascent">ASCENT</button>
+          <button class="map-tab" data-map="haven">HAVEN</button>
+          <button class="map-tab" data-map="bind">BIND</button>
+          <button class="map-tab" data-map="sunset">SUNSET</button>
+        </nav>
+      </div>
+
+      <div class="topbar-right">
+        <!-- 3-Step Tactical Flow -->
+        <nav class="flow-stepper" aria-label="Workflow Step">
+          <button class="flow-step active" data-step="scout">
+            <span class="step-idx">01</span> SCOUT
+          </button>
+          <span class="flow-arrow">&rsaquo;</span>
+          <button class="flow-step" data-step="fog">
+            <span class="step-idx">02</span> FOG
+          </button>
+          <span class="flow-arrow">&rsaquo;</span>
+          <button class="flow-step" data-step="break">
+            <span class="step-idx">03</span> BREAK
+          </button>
+        </nav>
+
+        <button id="header-export-btn" class="btn-export" title="Export 3-Line Pocket Counter Card as PNG">
+          EXPORT CARD PNG
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN SPLIT WORKSPACE ==================== -->
+    <main class="workspace">
+      <!-- LEFT (58%): 60FPS TACTICAL 2D MINIMAP STAGE -->
+      <section class="stage-pane">
+        <div class="stage-header">
+          <div class="stage-title-group">
+            <span class="stage-pill" id="stage-mode-pill">01 SCOUT · DEF OPERATOR TELEMETRY</span>
+            <h1 class="stage-heading" id="stage-heading">ASCENT — SENTINELS (zekken)</h1>
+          </div>
+          <div class="stage-meta-right" id="stage-meta-right">
+            <span class="mono-badge" id="data-source-badge">GRID TELEMETRY · 857 SERIES</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="tactical-canvas" width="920" height="920"></canvas>
+
+          <!-- Floating Top-Left Canvas HUD -->
+          <div class="canvas-hud-tl" id="canvas-hud-tl">
+            <span class="hud-chip" id="hud-clock">PRE-MATCH SCOUT</span>
+            <span class="hud-chip hud-chip-accent" id="hud-callout">CLICK RULE TO ISOLATE SIGHTLINE</span>
+          </div>
+
+          <!-- Floating Bottom-Left Layer Toggles (contextual per step) -->
+          <div class="canvas-hud-bl" id="canvas-layer-bar">
+            <!-- Populated dynamically per mode -->
+          </div>
+
+          <!-- Floating Bottom-Right Legend -->
+          <div class="canvas-hud-br" id="canvas-legend">
+            <span class="leg-item"><i class="swatch swatch-red"></i>Op Threat</span>
+            <span class="leg-item"><i class="swatch swatch-amber"></i>Utility Vector</span>
+            <span class="leg-item"><i class="swatch swatch-blue"></i>Champion Ghost</span>
+            <span class="leg-item"><i class="swatch swatch-green"></i>Verified</span>
+          </div>
+        </div>
+
+        <!-- Contextual Bottom Control Strip (Scrubber in BREAK, Drill Controls in FOG, Evidence Footer always) -->
+        <div class="stage-controls hidden" id="break-scrubber-bar">
+          <button id="break-play-btn" class="btn-mini btn-primary">PAUSE</button>
+          <span class="mono-dim">-5.0s</span>
+          <input id="break-slider" type="range" min="0" max="100" value="50" class="tactical-range" />
+          <span class="mono-dim">+5.0s</span>
+          <span class="mono-clock" id="break-clock-readout">t = 0.0s</span>
+          <button id="break-speed-btn" class="btn-mini">0.6x</button>
+        </div>
+
+        <!-- Traceable GRID Evidence Footer -->
+        <footer class="evidence-footer">
+          <div class="evidence-left">
+            <span class="ev-dot"></span>
+            <span class="mono" id="evidence-footer-text">GRID-26911 · VCT AMER · C9 vs SEN · R06 · 1:28</span>
+          </div>
+          <div class="evidence-right mono">
+            <span>NO CHATBOT · 100% DETERMINISTIC TELEMETRY</span>
+          </div>
+        </footer>
+      </section>
+
+      <!-- RIGHT (42%): DYNAMIC INTELLIGENCE RAIL -->
+      <aside class="intel-rail" id="intel-rail">
+        <!-- Populated cleanly by app.js based on active step (scout / fog / break) -->
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden">Copied to clipboard</div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
